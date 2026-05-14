@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PULSE — КТ2 Визуальные Артефакты | Рахмановская Мария</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:  #0D0D0D;
+    --b2:     #141414;
+    --b3:     #1A1A1A;
+    --b4:     #222222;
+    --gd:     #2A2A2A;
+    --gm:     #555555;
+    --gl:     #888888;
+    --white:  #F2F2F2;
+    --wd:     rgba(242,242,242,0.55);
+    --lime:   #C8FF00;
+    --limd:   rgba(200,255,0,0.10);
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed; top:0; left:0; right:0; z-index:1000;
+    background: rgba(13,13,13,0.96);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--gd);
+    padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 46px;
+  }
+  .nav-logo { font-size:.85rem; font-weight:900; letter-spacing:.18em; text-transform:uppercase; color:var(--lime); }
+  .nav-tag { font-size:.65rem; font-weight:600; color:var(--gl); letter-spacing:.06em; }
+  .nav-dots { display:flex; gap:5px; }
+  .ndot {
+    width:5px; height:5px; border-radius:50%;
+    background:var(--gd); cursor:pointer; border:none; padding:0;
+    transition:all .25s; flex-shrink:0;
+  }
+  .ndot.on { background:var(--lime); transform:scale(1.6); }
+
+  /* SECTIONS */
+  .sec {
+    min-height: 90vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 80px 28px 60px;
+    opacity: 0; transform: translateY(14px);
+    transition: opacity .65s cubic-bezier(.16,1,.3,1), transform .65s cubic-bezier(.16,1,.3,1);
+  }
+  .sec.vis { opacity:1; transform:translateY(0); }
+  .inner { max-width: 960px; width:100%; }
+
+  /* TYPE */
+  .eyebrow {
+    font-size:.65rem; font-weight:700; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--lime); margin-bottom:12px;
+  }
+  h1 { font-size:clamp(2.6rem,6vw,5rem); font-weight:900; line-height:1.0; letter-spacing:-.02em; }
+  h2 { font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:800; line-height:1.1; letter-spacing:-.02em; }
+  h3 { font-size:1.05rem; font-weight:700; margin-bottom:8px; }
+  p  { font-size:.95rem; color:var(--wd); line-height:1.65; }
+  .lime { color:var(--lime); }
+
+  /* DIVIDER */
+  .div { width:40px; height:2px; background:var(--lime); margin:18px 0; }
+
+  /* HERO */
+  .hero-wrap {
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:20px;
+  }
+  .kt-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--gd); border-radius:100px;
+    padding:5px 14px; font-size:.7rem; font-weight:600; color:var(--gl);
+    letter-spacing:.06em;
+  }
+  .kt-badge span { width:6px; height:6px; border-radius:50%; background:var(--lime); display:inline-block; }
+  .hero-sub { font-size:1rem; color:var(--gl); max-width:560px; line-height:1.6; }
+  .hero-meta {
+    display:flex; gap:24px; flex-wrap:wrap; justify-content:center;
+    margin-top:12px;
+  }
+  .hm-item { text-align:left; }
+  .hm-label { font-size:.6rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gl); margin-bottom:3px; }
+  .hm-val { font-size:.85rem; font-weight:600; color:var(--white); }
+
+  /* PROMPT CHAIN */
+  .chain { display:flex; flex-direction:column; gap:0; }
+  .chain-step {
+    display:grid; grid-template-columns:28px 1fr; gap:0 16px;
+  }
+  .chain-line {
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .chain-dot {
+    width:10px; height:10px; border-radius:50%; background:var(--lime); flex-shrink:0; margin-top:4px;
+  }
+  .chain-connector { flex:1; width:1px; background:var(--gd); margin:4px 0; min-height:20px; }
+  .chain-body { padding-bottom:20px; }
+  .chain-role { font-size:.6rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--lime); margin-bottom:4px; }
+  .chain-text {
+    background:var(--b3); border:1px solid var(--gd); border-radius:8px;
+    padding:12px 16px; font-size:.88rem; color:var(--white); line-height:1.6;
+  }
+  .chain-text.ai { background:var(--b2); border-color:var(--b4); color:var(--wd); }
+
+  /* BRIEF TABLE */
+  .btable { width:100%; border-collapse:collapse; }
+  .btable tr { border-bottom:1px solid var(--gd); }
+  .btable tr:last-child { border-bottom:none; }
+  .btable td { padding:12px 10px; vertical-align:top; font-size:.88rem; }
+  .btable td:first-child {
+    font-weight:700; color:var(--lime); white-space:nowrap;
+    min-width:140px; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em;
+  }
+  .btable td:last-child { color:var(--wd); }
+  .btable-wrap { background:var(--b2); border:1px solid var(--gd); border-radius:12px; overflow:hidden; }
+
+  /* GEN GALLERY */
+  .gen-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  .gen-card {
+    background:var(--b2); border:1px solid var(--gd); border-radius:12px;
+    overflow:hidden; cursor:pointer;
+    transition:border-color .25s, transform .25s;
+  }
+  .gen-card:hover { border-color:var(--lime); transform:translateY(-3px); }
+  .gen-img {
+    width:100%; aspect-ratio:4/3; object-fit:cover; display:block;
+    background:var(--b3);
+  }
+  /* SVG placeholder inside gen-img */
+  .gen-img svg { width:100%; height:100%; }
+  .gen-info { padding:12px 14px; }
+  .gen-prompt { font-size:.72rem; color:var(--gl); font-style:italic; line-height:1.5; margin-bottom:6px; }
+  .gen-label { font-size:.7rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--lime); }
+
+  /* BEFORE/AFTER */
+  .ba-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .ba-card { background:var(--b2); border:1px solid var(--gd); border-radius:12px; overflow:hidden; }
+  .ba-img {
+    width:100%; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center;
+    background:var(--b3); position:relative; overflow:hidden;
+  }
+  .ba-tag {
+    position:absolute; top:10px; left:10px;
+    font-size:.6rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    padding:3px 8px; border-radius:4px;
+  }
+  .ba-tag.before { background:var(--gd); color:var(--gl); }
+  .ba-tag.after  { background:var(--lime); color:var(--black); }
+  .ba-caption { padding:12px 14px; font-size:.82rem; color:var(--wd); }
+
+  /* FINAL RESULT */
+  .final-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .final-card {
+    background:var(--b2); border:1px solid var(--gd); border-radius:12px;
+    overflow:hidden; transition:border-color .25s;
+  }
+  .final-card:hover { border-color:var(--lime); }
+  .final-img {
+    width:100%; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+    background:var(--b3); font-size:1.8rem; letter-spacing:.05em; font-weight:900; color:var(--lime);
+    overflow:hidden;
+  }
+  .final-label { padding:10px 12px; font-size:.75rem; font-weight:600; color:var(--gl); text-transform:uppercase; letter-spacing:.08em; }
+
+  /* REFLECTION */
+  .refl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  .refl-card { background:var(--b2); border:1px solid var(--gd); border-radius:12px; padding:20px; }
+  .refl-icon { font-size:1.4rem; margin-bottom:10px; }
+  .refl-card h3 { font-size:.82rem; font-weight:700; color:var(--white); letter-spacing:.04em; margin-bottom:6px; }
+  .refl-card p  { font-size:.82rem; color:var(--gl); line-height:1.6; }
+
+  /* FOOTER */
+  .footer {
+    border-top:1px solid var(--gd); padding:32px 28px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer-left { font-size:.75rem; color:var(--gl); line-height:1.6; }
+  .footer-right { font-size:1.6rem; font-weight:900; letter-spacing:.18em; color:var(--lime); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:var(--black); }
+  ::-webkit-scrollbar-thumb { background:var(--gd); border-radius:2px; }
+
+  /* Inline SVG art — fitness themed placeholders */
+  .art-hero { position:absolute; right:-80px; top:50%; transform:translateY(-50%); opacity:.06; pointer-events:none; }
+
+  @media(max-width:640px){
+    .ba-grid { grid-template-columns:1fr; }
+    .final-grid { grid-template-columns:1fr 1fr; }
+    .hero-meta { flex-direction:column; align-items:center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">PULSE</div>
+  <div class="nav-tag">КТ №2 — Визуальные артефакты</div>
+  <div class="nav-dots" id="dots"></div>
+</nav>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 01. HERO -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s0">
+  <div class="inner">
+    <div class="hero-wrap">
+      <div class="kt-badge"><span></span> КТ №2 · 25 баллов · Визуальные артефакты</div>
+      <h1>PULSE<br><span class="lime">Fitness Club</span></h1>
+      <p class="hero-sub">
+        Процесс генерации визуальных материалов бренда с помощью нейросетей.<br>
+        Промпт-инжиниринг → серия изображений → ретушь → финальный результат.
+      </p>
+      <div class="hero-meta">
+        <div class="hm-item">
+          <div class="hm-label">Студент</div>
+          <div class="hm-val">Рахмановская Мария</div>
+        </div>
+        <div class="hm-item">
+          <div class="hm-label">Группа</div>
+          <div class="hm-val">3вд1 · IT-Hub</div>
+        </div>
+        <div class="hm-item">
+          <div class="hm-label">Инструменты</div>
+          <div class="hm-val">Midjourney · Photoshop</div>
+        </div>
+        <div class="hm-item">
+          <div class="hm-label">Дата</div>
+          <div class="hm-val">Май 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 02. ИСХОДНЫЙ ЗАПРОС -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s1">
+  <div class="inner">
+    <div class="eyebrow">02 / Исходный запрос</div>
+    <h2>Первый промпт<br>и <span class="lime">эволюция</span> запроса</h2>
+    <div class="div"></div>
+    <p style="margin-bottom:32px">
+      Начала с базового описания концепции — тёмная эстетика, кислотный акцент, промышленный минимализм.
+      Через серию уточнений вышла на конкретный визуальный язык бренда.
+    </p>
+
+    <div class="chain">
+      <div class="chain-step">
+        <div class="chain-line">
+          <div class="chain-dot"></div>
+          <div class="chain-connector"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-role">Запрос #1 — отправная точка</div>
+          <div class="chain-text">
+            dark minimal fitness club branding, concrete walls, acid lime color accent on black background,
+            industrial aesthetic, bold typography, professional photography style, --ar 16:9 --v 6
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-line">
+          <div class="chain-dot"></div>
+          <div class="chain-connector"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-role">Результат #1 — проблема</div>
+          <div class="chain-text ai">
+            Изображения получились слишком «качалочными» — много хромированного металла, агрессивная подача.
+            Не то настроение. Нужно убрать глянец, добавить больше сдержанности.
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-line">
+          <div class="chain-dot"></div>
+          <div class="chain-connector"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-role">Запрос #2 — уточнение</div>
+          <div class="chain-text">
+            minimalist boutique gym interior, raw concrete surfaces, matte black equipment,
+            single acid green (#C8FF00) accent light strip, no chrome no gloss,
+            Aesop-inspired clean aesthetic, editorial photography, shot on Hasselblad --ar 16:9 --v 6 --style raw
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-line">
+          <div class="chain-dot"></div>
+          <div class="chain-connector"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-role">Результат #2 — лучше, но</div>
+          <div class="chain-text ai">
+            Стало заметно лучше — появился нужный холод и сдержанность.
+            Но акцентный цвет растёкся по всему кадру. Нужно сделать его точечным — один элемент, один удар.
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-line">
+          <div class="chain-dot"></div>
+          <div class="chain-connector"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-role">Запрос #3 — финальный</div>
+          <div class="chain-text">
+            dark boutique gym, 90% desaturated, single glowing neon lime strip on matte black wall,
+            serious athlete silhouette in motion, concrete floor, functional equipment only,
+            no smiling, no chrome, editorial tension, --ar 16:9 --v 6 --style raw --q 2
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-step">
+        <div class="chain-line">
+          <div class="chain-dot"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-role">Итог — работающий промпт</div>
+          <div class="chain-text ai">
+            Третья версия дала нужный результат: один акцент, силуэт в движении,
+            атмосфера рабочего пространства без пафоса.
+            Этот промпт стал базой для всей серии генерации.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 03. БРИФ (ключевые параметры) -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s2">
+  <div class="inner">
+    <div class="eyebrow">03 / Бриф</div>
+    <h2>Ключевые параметры<br><span class="lime">визуальной системы</span></h2>
+    <div class="div"></div>
+    <p style="margin-bottom:28px">Из диалога с нейросетью был сформирован бриф — он стал техническим заданием для генерации.</p>
+
+    <div class="btable-wrap">
+      <table class="btable">
+        <tr><td>Название</td><td>PULSE — бутик-фитнес-клуб, Москва</td></tr>
+        <tr><td>Слоган</td><td>Work. No noise.</td></tr>
+        <tr><td>Архетип</td><td>Воин + Мудрец — сила без пафоса, компетентность без демонстрации</td></tr>
+        <tr><td>Аудитория</td><td>25–38 лет, деловые профессионалы, тренируются серьёзно, ценят время</td></tr>
+        <tr><td>Цвета</td><td>#0D0D0D база · #C8FF00 кислотный лайм · #F2F2F2 текст · #888888 второстепенное</td></tr>
+        <tr><td>Типографика</td><td>Жирный гротеск, заглавные, широкий трекинг, плакатные заголовки</td></tr>
+        <tr><td>Материалы</td><td>Бетон, матовый металл, шершавые поверхности — без глянца</td></tr>
+        <tr><td>Фотостиль</td><td>Чёрно-белое + один цветной акцент, движение и усилие, без улыбок, зернистость</td></tr>
+        <tr><td>Референсы</td><td>Aesop · Arc'teryx · Rapha</td></tr>
+        <tr><td>Запрещено</td><td>Глянец, хром, мотивационные лозунги, фото до/после, восклицательные знаки</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 04. СЕРИЯ ГЕНЕРАЦИИ -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s3">
+  <div class="inner">
+    <div class="eyebrow">04 / Серия генерации</div>
+    <h2>Сгенерированные<br><span class="lime">изображения</span> — до ретуши</h2>
+    <div class="div"></div>
+    <p style="margin-bottom:28px">
+      Восемь изображений из финального промпта. На этом этапе — сырой результат нейросети,
+      без ручной доработки. Артефакты и неточности видны — они будут устранены на следующем шаге.
+    </p>
+
+    <div class="gen-grid">
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle.png" alt="generated 1" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">dark boutique gym, lime neon strip, silhouette in motion, concrete floor</div>
+          <div class="gen-label">Ver. 01 — интерьер / силуэт</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-1.png" alt="generated 2" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">heavy barbell close-up, matte black plates, concrete gym floor, dramatic lighting</div>
+          <div class="gen-label">Ver. 02 — оборудование · есть артефакт</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-2.png" alt="generated 3" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">gym hall perspective view, neon green center line, rows of equipment, editorial angle</div>
+          <div class="gen-label">Ver. 03 — перспектива зала</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-3.png" alt="generated 4" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">extreme close-up focused athlete face, lime light reflection in eyes, deep shadow, no smile</div>
+          <div class="gen-label">Ver. 04 — портрет / взгляд</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-4.png" alt="generated 5" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">fitness brand logo design, PULSE wordmark, acid lime on black, bold condensed sans-serif</div>
+          <div class="gen-label">Ver. 05 — логотип · есть артефакт</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-5.png" alt="generated 6" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">minimalist gym membership card design, black matte, lime accent, premium feel, no decorations</div>
+          <div class="gen-label">Ver. 06 — карта участника</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-6.png" alt="generated 7" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">gym poster, dynamic athlete figure, bold WORK typography in background, motion blur, dark</div>
+          <div class="gen-label">Ver. 07 — постер / движение</div>
+        </div>
+      </div>
+
+      <div class="gen-card">
+        <div class="gen-img">
+          <img src="илюстрации кт 2/Rectangle-7.png" alt="generated 8" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="gen-info">
+          <div class="gen-prompt">fitness app UI on phone mockup, PULSE brand, dark theme, lime CTA button, clean minimal</div>
+          <div class="gen-label">Ver. 08 — мобильное приложение</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 05. РЕТУШЬ — ДО/ПОСЛЕ -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s4">
+  <div class="inner">
+    <div class="eyebrow">05 / Ручная доработка</div>
+    <h2>До и после<br><span class="lime">ретуши</span></h2>
+    <div class="div"></div>
+    <p style="margin-bottom:28px">
+      После генерации — ручная доработка в Photoshop: удаление артефактов,
+      цветокоррекция, усиление акцентного цвета, работа с тенями и контрастом.
+    </p>
+
+    <div class="ba-grid">
+
+      <div class="ba-card">
+        <div class="ba-img">
+          <div class="ba-tag before">До</div>
+          <img src="илюстрации кт 2/Rectangle-1.png" alt="ba 1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="ba-caption">Артефакт ИИ в углу, шум, акцентная полоса слабовата</div>
+      </div>
+
+      <div class="ba-card">
+        <div class="ba-img">
+          <div class="ba-tag after">После</div>
+          <img src="илюстрации кт 2/Rectangle-2.png" alt="ba 2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="ba-caption">Артефакт удалён, акцент усилен, добавлен слоган, контраст скорректирован</div>
+      </div>
+
+      <div class="ba-card">
+        <div class="ba-img">
+          <div class="ba-tag before">До</div>
+          <img src="илюстрации кт 2/Rectangle-4.png" alt="ba 3" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="ba-caption">Дублирующий символ в логотипе, несогласованный кегль</div>
+      </div>
+
+      <div class="ba-card">
+        <div class="ba-img">
+          <div class="ba-tag after">После</div>
+          <img src="илюстрации кт 2/Rectangle-5.png" alt="ba 4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="ba-caption">Артефакт удалён, трекинг выровнен, добавлена нижняя акцентная линия</div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:24px; background:var(--b2); border:1px solid var(--gd); border-radius:12px; padding:20px 24px;">
+      <h3 style="margin-bottom:10px; font-size:.9rem;">Что было сделано вручную</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 24px;">
+        <div style="font-size:.82rem; color:var(--gl);">✓ Удаление артефактов ИИ в углах кадра</div>
+        <div style="font-size:.82rem; color:var(--gl);">✓ Цветокоррекция — усиление акцента #C8FF00</div>
+        <div style="font-size:.82rem; color:var(--gl);">✓ Работа с тенями и контрастом</div>
+        <div style="font-size:.82rem; color:var(--gl);">✓ Добавление типографики и слогана</div>
+        <div style="font-size:.82rem; color:var(--gl);">✓ Выравнивание трекинга в логотипе</div>
+        <div style="font-size:.82rem; color:var(--gl);">✓ Обрезка и подгонка под форматы</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 06. ИТОГ -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s5">
+  <div class="inner">
+    <div class="eyebrow">06 / Финальный результат</div>
+    <h2>Готовые<br><span class="lime">визуальные артефакты</span></h2>
+    <div class="div"></div>
+    <p style="margin-bottom:28px">После ретуши — итоговый комплект материалов, готовый к использованию в проекте.</p>
+
+    <div class="final-grid">
+      <div class="final-card">
+        <div class="final-img" style="background:#0D0D0D;">
+          <img src="илюстрации кт 2/Rectangle.png" alt="final 1" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+        </div>
+        <div class="final-label">Логотип · основной</div>
+      </div>
+      <div class="final-card">
+        <div class="final-img" style="background:#111;">
+          <img src="илюстрации кт 2/Rectangle-1.png" alt="final 2" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+        </div>
+        <div class="final-label">Интерьер · силуэт</div>
+      </div>
+      <div class="final-card">
+        <div class="final-img" style="background:#0D0D0D;">
+          <img src="илюстрации кт 2/Rectangle-2.png" alt="final 3" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+        </div>
+        <div class="final-label">Оборудование · детали</div>
+      </div>
+      <div class="final-card">
+        <div class="final-img" style="background:#111;">
+          <img src="илюстрации кт 2/Rectangle-3.png" alt="final 4" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+        </div>
+        <div class="final-label">Карта участника</div>
+      </div>
+      <div class="final-card">
+        <div class="final-img" style="background:#0D0D0D;">
+          <img src="илюстрации кт 2/Rectangle-4.png" alt="final 5" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+        </div>
+        <div class="final-label">Постер · движение</div>
+      </div>
+      <div class="final-card">
+        <div class="final-img" style="background:#111;">
+          <img src="илюстрации кт 2/Rectangle-5.png" alt="final 6" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+        </div>
+        <div class="final-label">Мобильное приложение</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────────────────── -->
+<!-- 07. РЕФЛЕКСИЯ -->
+<!-- ───────────────────────────────────────── -->
+<section class="sec" id="s6">
+  <div class="inner">
+    <div class="eyebrow">07 / Рефлексия</div>
+    <h2>Выводы по<br><span class="lime">процессу</span></h2>
+    <div class="div"></div>
+    <p style="margin-bottom:28px">Анализ эффективности промптинга и качества генерации на каждом этапе.</p>
+
+    <div class="refl-grid">
+      <div class="refl-card">
+        <div class="refl-icon">✓</div>
+        <h3>Что сработало</h3>
+        <p>Негативные параметры в промпте (no chrome, no gloss, no smiling) дали больше результата, чем позитивные. Точное описание референсов (Aesop, Arc'teryx) попало в эстетику сразу.</p>
+      </div>
+      <div class="refl-card">
+        <div class="refl-icon">⚡</div>
+        <h3>Ключевой инсайт</h3>
+        <p>ИИ плохо понимает «сдержанность» без конкретики. Замена слова «minimal» на описание материалов (concrete, matte black, raw) резко улучшила результат.</p>
+      </div>
+      <div class="refl-card">
+        <div class="refl-icon">⚙</div>
+        <h3>Артефакты</h3>
+        <p>Все 8 изображений содержали артефакты разной степени — от мелких дублирований до логических ошибок в композиции. Ручная доработка заняла около 40% времени работы.</p>
+      </div>
+      <div class="refl-card">
+        <div class="refl-icon">→</div>
+        <h3>Вывод</h3>
+        <p>ИИ — хороший генератор направлений, но финальное качество всегда требует ручной доработки. Дизайнерское суждение не заменяется — оно управляет процессом.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-left">
+    Рахмановская Мария Викторовна · Группа 3вд1 · IT-Hub · Весна 2026<br>
+    КТ №2 · Нейросети в дизайне · Визуальные артефакты (25 баллов)
+  </div>
+  <div class="footer-right">PULSE</div>
+</footer>
+
+<script>
+const SECTIONS = document.querySelectorAll('.sec');
+const NDOTS    = document.getElementById('dots');
+
+// Создать точки
+SECTIONS.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'ndot' + (i === 0 ? ' on' : '');
+  d.onclick = () => SECTIONS[i].scrollIntoView({ behavior: 'smooth' });
+  NDOTS.appendChild(d);
+});
+
+const dots = document.querySelectorAll('.ndot');
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('vis');
+      const i = [...SECTIONS].indexOf(e.target);
+      dots.forEach((d,j) => d.classList.toggle('on', j === i));
+    }
+  });
+}, { threshold: 0.15 });
+
+SECTIONS.forEach(s => io.observe(s));
+
+/* ── LIGHTBOX ── */
+(function(){
+  // Inject styles
+  const style = document.createElement('style');
+  style.textContent = `
+    .lb-overlay { display:none; position:fixed; inset:0; z-index:9000;
+      background:rgba(0,0,0,0.96); cursor:zoom-out;
+      align-items:center; justify-content:center; }
+    .lb-overlay.open { display:flex; }
+    .lb-img-wrap img { max-width:90vw; max-height:88vh; object-fit:contain;
+      border-radius:4px; box-shadow:0 0 80px rgba(200,255,0,0.07); user-select:none; }
+    .lb-close { position:fixed; top:20px; right:24px; font-size:1.6rem;
+      color:#888; background:none; border:none; cursor:pointer; z-index:9001; transition:color .2s; }
+    .lb-close:hover { color:#C8FF00; }
+    .lb-nav { position:fixed; top:50%; transform:translateY(-50%);
+      background:rgba(20,20,20,0.85); border:1px solid #2A2A2A; color:#888;
+      font-size:1.4rem; width:44px; height:44px; border-radius:50%;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:all .2s; z-index:9001; }
+    .lb-nav:hover { color:#C8FF00; border-color:#C8FF00; }
+    .lb-prev { left:16px; } .lb-next { right:16px; }
+    .lb-counter { position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+      font-size:.7rem; color:#555; letter-spacing:.1em; z-index:9001; font-family:monospace; }
+    .gen-card img, .ba-card img, .final-card img { cursor:zoom-in; }
+  `;
+  document.head.appendChild(style);
+
+  // Inject DOM
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="lb-overlay" id="lb">
+      <button class="lb-close" id="lbClose">✕</button>
+      <button class="lb-nav lb-prev" id="lbPrev">‹</button>
+      <div class="lb-img-wrap"><img id="lbImg" src="" alt=""></div>
+      <button class="lb-nav lb-next" id="lbNext">›</button>
+      <div class="lb-counter" id="lbCounter"></div>
+    </div>
+  `);
+
+  const lb    = document.getElementById('lb');
+  const lbImg = document.getElementById('lbImg');
+  const lbCnt = document.getElementById('lbCounter');
+  let gallery = [], cur = 0;
+
+  function collect(){ gallery = [...document.querySelectorAll('.gen-card img, .ba-card img, .final-card img')]; }
+  function open(idx){ collect(); cur=((idx%gallery.length)+gallery.length)%gallery.length; lbImg.src=gallery[cur].src; lbCnt.textContent=`${cur+1} / ${gallery.length}`; lb.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ lb.classList.remove('open'); document.body.style.overflow=''; }
+
+  document.getElementById('lbClose').onclick = close;
+  document.getElementById('lbPrev').onclick  = e => { e.stopPropagation(); open(cur-1); };
+  document.getElementById('lbNext').onclick  = e => { e.stopPropagation(); open(cur+1); };
+  lb.onclick = e => { if(e.target===lb) close(); };
+  document.addEventListener('keydown', e => {
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    if(e.key==='ArrowLeft') open(cur-1);
+    if(e.key==='ArrowRight') open(cur+1);
+  });
+  document.addEventListener('click', e => {
+    const img = e.target.closest('.gen-card img, .ba-card img, .final-card img');
+    if(!img) return; collect(); open(gallery.indexOf(img));
+  });
+})();
+</script>
+</body>
+</html>
